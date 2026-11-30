@@ -6,9 +6,9 @@
 /* ---------- le champ de collage ---------- */
 .paste { margin-top: var(--s-7); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
 .paste__label { font-size: var(--t-small); color: var(--muted); }
-.paste__row { display: flex; gap: var(--s-3); }
+.paste__row { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 .paste input {
-  flex: 1 1 auto; min-width: 0; height: 48px; padding: 0 var(--s-5);
+  flex: 1 1 260px; min-width: 0; height: 48px; padding: 0 var(--s-5);   /* sous 260px, le bouton passe à la ligne : le lien reste lisible */
   font: 400 16px/1 var(--font-text); color: var(--ink);
   background: var(--bg); border: 1px solid color-mix(in oklab, var(--ink) 18%, transparent);
   border-radius: var(--r-btn, 999px);
@@ -186,6 +186,15 @@
    une hauteur fixe écrasait le schéma de #fonctionnement à 1440 (flex-shrink sur le SVG) */
 main > section.section#historique, main > section.section#fonctionnement { height: auto; min-height: 100svh; }
 
+/* le hero : au moins un écran, jamais moins que son contenu. Le kit le fixe à exactement 100svh, ce qui
+   coupait le champ sous la section suivante dès que l'écran utile était un peu plus bas que prévu
+   (portable, zoom 125 %, barres du navigateur). Grille d'une ligne : la .wrap étirée garde une hauteur
+   définie, donc le cadre de droite remplit toujours la hauteur du hero. */
+main > .hero { height: auto; min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; }
+main > .hero > .wrap { height: auto; }
+/* écran d'ordinateur peu haut : le titre se règle aussi sur la hauteur, pour garder le champ au-dessus de la ligne de flottaison */
+@media (min-width: 1024px) and (max-height: 900px) { .hero h1 { font-size: min(var(--ly-h1), 9.5svh); } }
+
 /* ---------- ordinateur (≥ 1024) avec une vidéo : la fiche défile, le lecteur reste collé à l'écran ---------- */
 @media (min-width: 1024px) {
   html.has-video main > .hero { height: auto; min-height: 100svh; }
@@ -260,7 +269,8 @@ main > section.section#historique, main > section.section#fonctionnement { heigh
   html.has-video .hero h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   html.has-video .hero__lead, html.has-video .paste__label { display: none; }
   html.has-video .paste { margin-top: 0; }
-  html.has-video .paste .paste__row { display: flex; flex-direction: row; gap: var(--s-2); }
+  html.has-video .paste .paste__row { display: flex; flex-direction: row; flex-wrap: nowrap; gap: var(--s-2); }
+  html.has-video .paste input { flex: 1 1 0; }
   html.has-video .paste input { height: 44px; font-size: 16px; padding: 0 var(--s-4); }
   html.has-video .paste .btn { width: auto; height: 44px; padding-inline: var(--s-4); }
   html.has-video .paste.has-clip .paste__clip { order: 2; width: auto; height: 44px; }
@@ -309,7 +319,8 @@ main > section.section#historique, main > section.section#fonctionnement { heigh
   .hero__text > .hero-facts, .hero__text > .sheet { margin-top: var(--s-6); }
   .hero__kicker { display: none; }
   .hero h1 { font-size: clamp(32px, 5.2vw, 44px); }
-  .paste__row { flex-direction: row; }
+  .paste__row { flex-direction: row; flex-wrap: nowrap; }
+  .paste input { flex: 1 1 0; }
   .paste .btn { width: auto; }
   .hero--split .hero__media, html.has-video .hero--split .hero__media {
     grid-column: 2; grid-row: 1; order: 0; margin: 0; padding: 0; background: none; border-radius: 0;
