@@ -1,0 +1,167 @@
+/* Page CSS de Lucarne : seulement ce que le kit n'a pas (le champ de collage, le lecteur 9:16, la fiche,
+   l'historique, les étapes). Tokens du kit partout ; courbes : --ease (UI) et --m-ease-enter (une entrée). */
+
+.mono { font-family: var(--font-mono); font-size: var(--t-small); letter-spacing: 0; }
+
+/* ---------- le champ de collage ---------- */
+.paste { margin-top: var(--s-7); display: grid; gap: var(--s-2); }
+.paste__label { font-size: var(--t-small); color: var(--muted); }
+.paste__row { display: flex; gap: var(--s-3); }
+.paste input {
+  flex: 1 1 auto; min-width: 0; height: 48px; padding: 0 var(--s-5);
+  font: 400 16px/1 var(--font-text); color: var(--ink);
+  background: var(--bg); border: 1px solid color-mix(in oklab, var(--ink) 18%, transparent);
+  border-radius: var(--r-btn, 999px);
+  transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease);
+}
+.paste input:focus { outline: none; border-color: var(--action); box-shadow: 0 0 0 3px color-mix(in oklab, var(--action) 22%, transparent); }
+.paste input[aria-invalid="true"] { border-color: var(--action); }
+.paste .btn { height: 48px; flex: none; }
+.paste__status { min-height: 1.5em; margin: 0; font-size: var(--t-small); color: var(--muted); }
+.paste__status:not(:empty) { animation: fade-in 150ms var(--ease) both; }
+.paste__status[data-tone="error"] { color: var(--ink); }
+.paste__status[data-tone="error"]::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
+
+/* chargement : le libellé reste, un anneau tourne à sa place de flèche (linéaire : mouvement constant) */
+.paste__spin { display: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; }
+.paste[aria-busy="true"] .paste__spin { display: inline-block; animation: spin 700ms linear infinite; }
+.paste[aria-busy="true"] .m-arrow { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* ---------- la fiche de la vidéo (remplace les trois faits) ---------- */
+.sheet { margin-top: auto; display: grid; gap: var(--s-3); }
+.sheet[hidden] { display: none; }
+.sheet__author { font-size: var(--t-lead); font-weight: 500; justify-self: start; }
+.sheet__title { margin: 0; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sheet__title:empty { display: none; }
+.sheet__meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); margin: var(--s-2) 0 0; }
+.sheet__meta div { display: grid; gap: var(--s-1); }
+.sheet__meta dt { font-size: var(--t-small); color: var(--muted); }
+.sheet__meta dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.sheet__actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-4) var(--s-6); margin-top: var(--s-3); }
+.sheet__actions .link { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* la fiche arrive : chaque ligne monte de 8px, 40ms d'écart (un changement d'état, pas une fête) */
+.sheet.is-in > * { animation: rise-in 280ms var(--m-ease-enter) both; }
+.sheet.is-in > :nth-child(2) { animation-delay: 40ms; }
+.sheet.is-in > :nth-child(3) { animation-delay: 80ms; }
+.sheet.is-in > :nth-child(4) { animation-delay: 120ms; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* copier : l'icône devient une coche sur place (fondu + échelle .7 -> 1, 150ms) */
+.copy { gap: var(--s-2); }
+.copy__glyph { position: relative; width: 16px; height: 16px; flex: none; }
+.copy__glyph svg { position: absolute; inset: 0; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  transition: opacity 150ms var(--ease), transform 150ms var(--ease); }
+.copy__check { opacity: 0; transform: scale(.7); }
+.copy.is-done .copy__icon { opacity: 0; transform: scale(.7); }
+.copy.is-done .copy__check { opacity: 1; transform: none; color: var(--action); }
+
+/* ---------- le cadre de droite : l'aperçu au repos, puis le lecteur ---------- */
+.stage-v { display: grid; place-items: center; background: var(--surface); }
+.stage-v > * { grid-area: 1 / 1; }
+.idle, .player { height: calc(100% - 2 * var(--s-6)); aspect-ratio: 9 / 16; max-width: calc(100% - 2 * var(--s-6)); }
+
+.idle__phone { position: relative; height: 100%; border-radius: 28px; overflow: hidden; background: var(--ink); }
+.idle__video { position: absolute; inset: 0; background:
+  radial-gradient(60% 40% at 30% 30%, color-mix(in oklab, var(--accent) 55%, transparent), transparent),
+  radial-gradient(50% 40% at 75% 60%, color-mix(in oklab, #1f8fa8 60%, transparent), transparent), #111; opacity: .9; }
+.idle__sheet { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--s-5) var(--s-5) var(--s-6); background: var(--bg); border-radius: 20px 20px 0 0; }
+.idle__head { margin: 0 0 var(--s-4); font-size: var(--t-small); font-weight: 500; text-align: center; }
+.idle__row, .idle__labels { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-3); justify-items: center; }
+.idle__labels { margin-top: var(--s-2); font-size: var(--t-label); white-space: nowrap; }
+.idle__tile { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--action); color: var(--action-ink); }
+.idle__tile svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.idle__tile--muted { background: var(--surface); }
+/* la seule boucle du hero : la touche « Copier le lien » s'enfonce toutes les 3,2 s */
+@media (prefers-reduced-motion: no-preference) {
+  .idle__tile:not(.idle__tile--muted) { animation: tap var(--m-cycle, 3.2s) var(--ease) infinite; }
+}
+@keyframes tap { 0%, 70%, 100% { transform: none; } 76% { transform: scale(.9); } 84% { transform: none; } }
+
+.player { position: relative; border-radius: var(--r-md); overflow: hidden; background: #000; }
+.player[hidden], .idle[hidden] { display: none; }
+.player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity 200ms var(--ease); }
+.player.is-ready iframe { opacity: 1; }
+.player__skel { position: absolute; inset: 0; background: linear-gradient(100deg, #111 30%, #1c1c1c 50%, #111 70%) 0 0 / 300% 100%; animation: shimmer 1.4s linear infinite; }
+.player.is-ready .player__skel { display: none; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* l'aperçu sort, le lecteur entre au même endroit : continuité spatiale. Entrée .97 -> 1, 320ms */
+.idle.is-out { animation: out 150ms var(--ease) both; }
+.player.is-in { animation: player-in 320ms var(--m-ease-enter) both; }
+@keyframes out { to { opacity: 0; transform: scale(.98); } }
+@keyframes player-in { from { opacity: 0; transform: scale(.97); } }
+
+/* ---------- l'historique ---------- */
+.hist-head { align-items: end; }
+.hist { list-style: none; padding: 0; margin: 0; }
+.hist:empty { display: none; }
+.hist > li { grid-column: span 2; position: relative; }
+.hist__card { display: grid; gap: var(--s-3); text-decoration: none; color: inherit; border-radius: var(--r-lg); }
+.hist__thumb { position: relative; aspect-ratio: 3 / 4; border-radius: var(--r-lg); overflow: hidden; background: var(--bg); }
+.hist__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hist__thumb .hist__mono { position: absolute; inset: 0; display: grid; place-items: center; font: var(--display-weight) 56px/1 var(--font-display); letter-spacing: var(--display-tracking); color: var(--accent); }
+.hist__who { font-weight: 500; overflow: hidden; text-overflow: clip; white-space: nowrap; }
+.hist__when { font-size: var(--t-small); color: var(--muted); }
+.hist__del {
+  position: absolute; top: var(--s-2); right: var(--s-2); width: 44px; height: 44px; border: 0; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer; color: var(--ink);
+  background: color-mix(in oklab, var(--bg) 88%, transparent);
+  transition: background-color 150ms var(--ease), transform 90ms var(--ease);
+}
+.hist__del svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.hist__del:active { transform: scale(.94); }
+@media (hover: hover) and (pointer: fine) { .hist__del:hover { background: var(--bg); } }
+.hist__empty { max-width: 46ch; color: var(--muted); }
+.hist__empty[hidden] { display: none; }
+
+/* une carte arrive en fondu + 8px ; elle part en fondu + .96 (même chemin, plus court) */
+.hist > li.is-new { animation: rise-in 260ms var(--m-ease-enter) both; }
+.hist > li.is-leaving { animation: leave 160ms var(--ease) both; pointer-events: none; }
+@keyframes leave { to { opacity: 0; transform: scale(.96); } }
+
+/* ---------- fonctionnement ---------- */
+.steps { list-style: none; padding: 0; margin: 0; }
+.steps li { display: grid; gap: var(--s-3); align-content: start; }
+.steps h3 { margin: 0; }
+.steps p { margin: 0; }
+.steps__n { color: var(--accent); }
+.faq--cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--gutter, 24px); margin-top: var(--s-8); }
+.faq--cols > .faq__item:first-child { padding-top: var(--s-5); }
+
+/* ---------- tablette et téléphone ---------- */
+@media (max-width: 1023px) {
+  .hist > li { grid-column: span 4; }
+  .hist > li:nth-child(n+4) { display: none; }
+}
+@media (max-width: 639px) {
+  /* au repos sur téléphone : seulement la feuille Partager, à pleine largeur */
+  .idle { height: auto; width: 100%; aspect-ratio: auto; max-width: none; padding: var(--s-4); }
+  .idle__phone { height: auto; background: none; }
+  .idle__video { display: none; }
+  .idle__sheet { position: static; border-radius: var(--r-md); }
+  .paste__row { flex-direction: column; }
+  .paste .btn { width: 100%; justify-content: center; }
+  .faq--cols { grid-template-columns: 1fr; }
+  .hist > li { grid-column: span 6; }
+  .hist > li:nth-child(n+3) { display: none; }
+  .steps li { grid-column: 1 / -1; }
+  /* un outil avant tout : une vidéo chargée, le lecteur prend l'écran sous le texte, quitte à allonger le hero */
+  html.has-video .hero { height: auto; min-height: 100svh; }
+  html.has-video .hero__media { flex: none; height: auto; min-height: 0; margin-top: var(--s-6); padding: var(--s-4) 0; }
+  html.has-video .player { height: auto; width: 100%; max-width: 100%; }
+  html.has-video .hero-facts { display: none; }
+}
+
+/* mouvement réduit : moins et plus doux, pas zéro. Les fondus restent, les déplacements partent. */
+@media (prefers-reduced-motion: reduce) {
+  .sheet.is-in > *, .hist > li.is-new { animation-name: fade-in; }
+  .player.is-in { animation-name: fade-in; }
+  .idle.is-out, .hist > li.is-leaving { animation-name: fade-out; }
+  .player__skel { animation: none; }
+  .copy__glyph svg { transition-property: opacity; }
+  .copy__check, .copy.is-done .copy__icon { transform: none; }
+}
+@keyframes fade-out { to { opacity: 0; } }
