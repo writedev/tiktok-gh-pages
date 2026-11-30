@@ -4,7 +4,7 @@
 .mono { font-family: var(--font-mono); font-size: var(--t-small); letter-spacing: 0; }
 
 /* ---------- le champ de collage ---------- */
-.paste { margin-top: var(--s-7); display: grid; gap: var(--s-2); }
+.paste { margin-top: var(--s-7); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
 .paste__label { font-size: var(--t-small); color: var(--muted); }
 .paste__row { display: flex; gap: var(--s-3); }
 .paste input {
@@ -46,7 +46,7 @@
 
 /* les adresses directes du fichier : une ligne par flux, le flux en lecture marqué d'un point */
 .streams { display: grid; gap: var(--s-2); margin-top: var(--s-2); }
-.streams[hidden] { display: none; }
+.streams[hidden] { display: none !important; }
 .streams__head { margin: 0; font-size: var(--t-small); color: var(--ink); font-weight: 500; }
 .streams__head .muted { font-weight: 400; }
 .streams__list { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid color-mix(in oklab, var(--ink) 12%, transparent); }
@@ -167,6 +167,7 @@
   .copy__glyph svg { transition-property: opacity; }
   .copy__check, .copy.is-done .copy__icon { transform: none; }
   .stream__btn:active { transform: none; }
+  .streams > summary::before { transition: none; }
 }
 @keyframes fade-out { to { opacity: 0; } }
 
@@ -215,11 +216,35 @@ main > section.section#historique, main > section.section#fonctionnement { heigh
   .hist__empty { margin-top: var(--s-5); }
 }
 
+/* ---------- coller en un geste (écran tactile, presse-papiers lisible : .has-clip posé par app.js) ----------
+   Le bouton « Coller le lien et lire » devient l'action principale ; le champ et « Lire » restent pour qui tape. */
+.paste__clip[hidden], .sheet__file[hidden] { display: none; }
+.paste__clip { gap: var(--s-2); justify-content: center; }
+.paste__clip-icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.paste__clip-short { display: none; }
+.paste.has-clip .paste__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "clip clip" "input go"; gap: var(--s-3); }
+.paste.has-clip .paste__clip { grid-area: clip; width: 100%; height: 52px; }
+.paste.has-clip input { grid-area: input; }
+.paste.has-clip button[type="submit"] { grid-area: go; width: auto;
+  background: transparent; color: var(--ink); border: 1px solid color-mix(in oklab, var(--ink) 18%, transparent); }
+.paste.has-clip button[type="submit"] .m-arrow, .paste.has-clip .paste__go-more { display: none; }
+
+/* les fichiers directs se replient (fermés par défaut sur téléphone) */
+.streams > summary { list-style: none; cursor: pointer; display: block; padding-block: 12px; }
+.streams > summary::-webkit-details-marker { display: none; }
+.streams > summary::before { content: ""; width: 7px; height: 7px; flex: none; border: solid currentColor; border-width: 0 1.6px 1.6px 0;
+  display: inline-block; vertical-align: 2px; margin-right: 10px; transform: rotate(-45deg); transition: transform 160ms var(--ease); }
+.streams[open] > summary::before { transform: rotate(45deg); }
+.streams:not([open]) > .streams__list { display: none; }
+@media (pointer: coarse) { .stream__btn { min-height: 44px; } }
+
 /* ---------- téléphone (< 640) ---------- */
 @media (max-width: 639px) {
   .hero__kicker { display: none; }
-  .paste__row { flex-direction: column; }
-  .paste .btn { width: 100%; justify-content: center; }
+  /* le champ est déjà à l'écran : le bouton « Coller un lien » de l'en-tête n'y ramènerait que lui */
+  .nav__actions .btn { display: none; }
+  .paste:not(.has-clip) .paste__row { flex-direction: column; }
+  .paste:not(.has-clip) .btn { width: 100%; justify-content: center; }
   .paste__status { min-height: 0; }
   .paste__status:empty { display: none; }
 
@@ -229,12 +254,33 @@ main > section.section#historique, main > section.section#fonctionnement { heigh
   .idle .idle__tall { display: none; }
   .idle .idle__wide { display: block; }
 
-  /* avec une vidéo : le lecteur prend toute la largeur, le cadre gris s'efface */
-  html.has-video .hero--split .hero__media { background: none; padding: 0; margin-inline: calc(-1 * var(--gut, 16px)); border-radius: 0; }
-  html.has-video .player { width: 100%; max-width: 100%; height: auto; max-height: calc(100svh - var(--nav) - 16px); border-radius: 0; }
+  /* ----- mode lecture : une vidéo chargée, on est venu la regarder ----- */
+  /* le titre et l'accroche s'effacent (le titre reste pour les lecteurs d'écran), le champ devient une barre */
+  html.has-video main > .hero { padding-top: calc(var(--nav) + var(--s-3)); }
+  html.has-video .hero h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html.has-video .hero__lead, html.has-video .paste__label { display: none; }
+  html.has-video .paste { margin-top: 0; }
+  html.has-video .paste .paste__row { display: flex; flex-direction: row; gap: var(--s-2); }
+  html.has-video .paste input { height: 44px; font-size: 16px; padding: 0 var(--s-4); }
+  html.has-video .paste .btn { width: auto; height: 44px; padding-inline: var(--s-4); }
+  html.has-video .paste.has-clip .paste__clip { order: 2; width: auto; height: 44px; }
+  html.has-video .paste.has-clip button[type="submit"] { display: none; }   /* Entrée (« Aller ») envoie toujours */
+  html.has-video .paste__clip-long { display: none; }
+  html.has-video .paste__clip-short { display: inline; }
+  html.has-video .paste__go-more { display: none; }
 
+  /* la vidéo sur fond noir d'un bord à l'autre, jamais plus haute que ce qui reste de l'écran */
+  html.has-video .hero--split .hero__media { background: #000; padding: 0; margin: var(--s-3) calc(-1 * var(--gut, 16px)) 0; border-radius: 0; }
+  html.has-video .player { width: 100%; max-width: 100%; height: auto; border-radius: 0;
+    max-height: calc(100svh - var(--nav) - 44px - 2 * var(--s-3) - var(--s-4)); }
+
+  /* la fiche : qui, quoi, puis les deux actions à portée de pouce, les fichiers techniques en dernier et repliés */
+  .hero__text > .sheet { margin-top: var(--s-6); }
   .sheet__meta { gap: var(--s-4); }
-  .sheet__actions .copy { width: 100%; justify-content: center; }
+  .sheet > .sheet__actions { order: 1; display: grid; gap: var(--s-3); }
+  .sheet > .streams { order: 2; margin-top: 0; }
+  .sheet__actions .btn { width: 100%; justify-content: center; min-height: 48px; }
+  .sheet__actions .link { justify-self: start; }
 
   .hist { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5) var(--s-3); }
   .hist .hist__thumb { aspect-ratio: 1; }

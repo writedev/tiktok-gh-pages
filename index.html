@@ -12,6 +12,8 @@
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="theme-color" content="#f7f7f5">
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
@@ -86,9 +88,14 @@
         <form class="paste" id="paste" novalidate>
           <label class="paste__label" for="url">Lien de la vidéo</label>
           <div class="paste__row">
-            <input id="url" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+            <!-- écran tactile : coller sans appui long. Affiché par app.js si le navigateur lit le presse-papiers -->
+            <button class="btn btn--primary paste__clip" type="button" id="clip" hidden>
+              <svg class="paste__clip-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="9" height="11.5" rx="2"/><path d="M6 2.5h4v2H6z"/></svg>
+              <span class="paste__clip-long">Coller le lien et lire</span><span class="paste__clip-short">Coller</span>
+            </button>
+            <input id="url" name="url" type="url" inputmode="url" enterkeyhint="go" autocomplete="off" spellcheck="false"
                    placeholder="https://www.tiktok.com/@pseudo/video/…" aria-describedby="paste-status">
-            <button class="btn btn--primary" type="submit"><span class="paste__spin" aria-hidden="true"></span><span class="paste__go">Lire la vidéo</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>
+            <button class="btn btn--primary" type="submit"><span class="paste__spin" aria-hidden="true"></span><span class="paste__go">Lire<span class="paste__go-more"> la vidéo</span></span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>
           </div>
           <p class="paste__status" id="paste-status" role="status" aria-live="polite"></p>
         </form>
@@ -107,10 +114,10 @@
             <div><dt>Vues</dt><dd id="sheet-views">—</dd></div>
             <div><dt>J'aime</dt><dd id="sheet-likes">—</dd></div>
           </dl>
-          <div class="streams" id="streams-wrap" hidden>
-            <p class="streams__head">Fichiers directs <span class="muted">· liens signés, valables quelques heures</span></p>
+          <details class="streams" id="streams-wrap" hidden open>
+            <summary class="streams__head">Fichiers directs <span class="muted">(liens valables quelques heures)</span></summary>
             <ul class="streams__list" id="streams" aria-label="Adresses directes du fichier vidéo"></ul>
-          </div>
+          </details>
           <div class="sheet__actions">
             <button class="btn btn--secondary copy" type="button" id="copy">
               <span class="copy__glyph" aria-hidden="true">
@@ -119,6 +126,7 @@
               </span>
               <span class="copy__label">Copier le lien de cette page</span>
             </button>
+            <a class="btn btn--secondary sheet__file" id="sheet-file" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden>Ouvrir le fichier vidéo</a>
             <a class="link" id="sheet-open" target="_blank" rel="noopener noreferrer">Ouvrir sur TikTok</a>
           </div>
         </div>
@@ -198,6 +206,7 @@
       </ol>
       <div class="faq faq--cols">
         <div class="faq__item"><h3>Ce que voit tikwm.com</h3><p>Le lien de chaque vidéo que vous collez lui est envoyé. Rien d'autre : ni compte, ni historique. S'il ne répond plus, Lucarne retombe sur le lecteur intégré officiel de TikTok.</p></div>
+        <div class="faq__item"><h3>Depuis le bouton Partager de TikTok</h3><p>Sur Android, installez Lucarne (menu du navigateur, « Installer l'application »). Elle apparaît alors dans Partager : la vidéo s'ouvre ici, sans copier ni coller.</p></div>
         <div class="faq__item"><h3>Les liens directs expirent</h3><p>Les adresses des fichiers sont signées et valables quelques heures. Le lien de cette page, lui, ne garde que l'identifiant de la vidéo et relance la recherche à chaque ouverture.</p></div>
       </div>
     </div>

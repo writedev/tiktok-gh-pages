@@ -21,6 +21,8 @@ const KEY = 'lucarne:history', MAX = 6;
 const API = 'https://www.tikwm.com/api/';
 const HEVC = 'video/mp4; codecs="hvc1.1.6.L93.B0"';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const phone = matchMedia('(max-width: 639px)');
+const clip = $('#clip'), fileLink = $('#sheet-file'), streamsWrap = $('#streams-wrap');
 
 const fmtDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 const fmtShort = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -42,6 +44,15 @@ function parse(raw) {
   const user = p.match(/\/@([\w.-]+)/)?.[1] || null;
   if (id && /^\d{15,21}$/.test(id)) return { id, user };
   return { short: true, url: url.href };
+}
+
+// Le premier lien TikTok (ou identifiant) trouvé dans un texte : ce que TikTok met dans le presse-papiers ou
+// partage n'est pas toujours le lien seul (« Regarde cette vidéo… https://vm.tiktok.com/… »).
+function findLink(text) {
+  if (!text) return null;
+  const t = text.trim();
+  if (/^\d{15,21}$/.test(t)) return t;
+  return t.match(/https?:\/\/[^\s"'<>]*tiktok\.com[^\s"'<>]*/i)?.[0] || (parse(t)?.id || parse(t)?.short ? t : null);
 }
 
 // La date de publication se lit aussi dans l'identifiant : ses 32 premiers bits sont un horodatage Unix.
@@ -223,6 +234,9 @@ function showStreams(list) {
 
 function markActive() {
   for (const li of streams.children) li.classList.toggle('is-active', li._stream === playback.current);
+  // « Ouvrir le fichier vidéo » suit le flux en lecture ; rien à ouvrir quand c'est le lecteur intégré qui joue
+  fileLink.hidden = !playback.current;
+  if (playback.current) fileLink.href = playback.current.url;
 }
 
 streams.addEventListener('click', async (e) => {
@@ -242,7 +256,7 @@ streams.addEventListener('click', async (e) => {
 // ---------- charger une vidéo ----------
 let loadSeq = 0;
 
-async function load(raw, { push = true } = {}) {
+async function load(raw, { push = true, replace = false } = {}) {
   const got = parse(raw);
   if (!got) return say('Ce texte ne ressemble pas à un lien. Collez l\'adresse complète de la vidéo.', 'error');
   if (got.foreign) return say('Lucarne lit seulement les liens TikTok.', 'error');
@@ -276,15 +290,18 @@ async function load(raw, { push = true } = {}) {
   playback.queue = order(playback.all);
   playback.current = null;
   showStreams(playback.all);
+  streamsWrap.open = !phone.matches;      // sur téléphone, les fichiers directs restent repliés : la vidéo d'abord
   input.value = tiktokUrl(id, v.author || null);
   showSheet(v);
   reveal();
+  if (phone.matches) scrollTo({ top: 0, behavior: 'auto' });   // mode lecture : la vidéo sous l'en-tête
   say('');
   if (playback.queue.length) nextStream();
   else fallbackEmbed(err?.message || 'Le service d\'extraction n\'a renvoyé aucun flux.');
 
   remember(v);
   if (push) history.pushState({ id }, '', '?v=' + id);
+  else if (replace) history.replaceState({ id }, '', '?v=' + id);
 }
 
 // ---------- historique local ----------
@@ -371,11 +388,30 @@ list.addEventListener('click', (e) => {
 clearBtn.addEventListener('click', () => { write([]); render(); });
 
 // ---------- actions ----------
-form.addEventListener('submit', (e) => { e.preventDefault(); load(input.value); });
+form.addEventListener('submit', (e) => { e.preventDefault(); load(findLink(input.value) || input.value); });
+
+// Coller en un geste : sur écran tactile, coller dans un champ demande un appui long puis un menu.
+// readText() ouvre au besoin la petite confirmation du système (iOS, Android), puis on lit tout de suite.
+if (navigator.clipboard?.readText && matchMedia('(pointer: coarse)').matches) {
+  clip.hidden = false;
+  form.classList.add('has-clip');
+}
+clip.addEventListener('click', async () => {
+  let text = '';
+  try { text = await navigator.clipboard.readText(); } catch {}
+  const link = findLink(text);
+  if (!link) {
+    input.focus();
+    return say(text ? 'Le presse-papiers ne contient pas de lien TikTok. Copiez le lien depuis Partager, puis réessayez.'
+                    : 'Le navigateur n\'a pas donné accès au presse-papiers. Collez le lien dans le champ.', 'error');
+  }
+  input.value = link;
+  load(link);
+});
 
 input.addEventListener('paste', () => {
   // un lien collé se lit tout de suite, sans clic de plus
-  setTimeout(() => { const p = parse(input.value); if (p?.id || p?.short) load(input.value); }, 0);
+  setTimeout(() => { const link = findLink(input.value); if (link) { input.value = link; load(link); } }, 0);
 });
 
 const copy = $('#copy');
@@ -403,6 +439,12 @@ addEventListener('popstate', () => {
 
 // ---------- démarrage ----------
 render();
+// ?v=<id> (lien de cette page), ?url=<lien> (tiktok_url_only.html), ?text=… / ?title=… (menu Partager d'Android,
+// via le share_target du manifeste : TikTok partage une phrase qui contient le lien)
 const q = new URLSearchParams(location.search);
-const start = q.get('v') || q.get('url');     // ?url=… : compatibilité avec tiktok_url_only.html
-if (start) load(start, { push: false });
+const start = q.get('v') || findLink(q.get('url')) || findLink(q.get('text')) || findLink(q.get('title'));
+if (start) load(start, { push: false, replace: !q.get('v') });
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
