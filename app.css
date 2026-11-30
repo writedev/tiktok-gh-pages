@@ -42,11 +42,32 @@
 .sheet__actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-4) var(--s-6); margin-top: var(--s-3); }
 .sheet__actions .link { min-height: 44px; display: inline-flex; align-items: center; }
 
+.sheet__meta { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* les adresses directes du fichier : une ligne par flux, le flux en lecture marqué d'un point */
+.streams { display: grid; gap: var(--s-2); margin-top: var(--s-2); }
+.streams[hidden] { display: none; }
+.streams__head { margin: 0; font-size: var(--t-small); color: var(--ink); font-weight: 500; }
+.streams__head .muted { font-weight: 400; }
+.streams__list { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid color-mix(in oklab, var(--ink) 12%, transparent); }
+.stream { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--s-4); padding: var(--s-2) 0;
+  border-bottom: 1px solid color-mix(in oklab, var(--ink) 12%, transparent); }
+.stream__name { font-weight: 500; }
+.stream.is-active .stream__name::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 8px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
+.stream__meta { grid-column: 1; color: var(--muted); font-size: 12px; }
+.stream__acts { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: var(--s-1); }
+.stream__btn { min-height: 36px; padding: 0 var(--s-3); display: inline-flex; align-items: center; border: 1px solid color-mix(in oklab, var(--ink) 18%, transparent);
+  border-radius: var(--r-btn, 999px); background: transparent; color: var(--ink); font: 500 var(--t-small)/1 var(--font-text); text-decoration: none; cursor: pointer;
+  transition: background-color 140ms var(--ease), transform 90ms var(--ease); }
+.stream__btn:active { transform: scale(.96); }
+@media (hover: hover) and (pointer: fine) { .stream__btn:hover { background: var(--surface); } }
+
 /* la fiche arrive : chaque ligne monte de 8px, 40ms d'écart (un changement d'état, pas une fête) */
 .sheet.is-in > * { animation: rise-in 280ms var(--m-ease-enter) both; }
 .sheet.is-in > :nth-child(2) { animation-delay: 40ms; }
 .sheet.is-in > :nth-child(3) { animation-delay: 80ms; }
 .sheet.is-in > :nth-child(4) { animation-delay: 120ms; }
+.sheet.is-in > :nth-child(5) { animation-delay: 160ms; }
 @keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
 
 /* copier : l'icône devient une coche sur place (fondu + échelle .7 -> 1, 150ms) */
@@ -76,8 +97,12 @@
 
 .player { position: relative; border-radius: var(--r-md); overflow: hidden; background: #000; }
 .player[hidden], .idle[hidden] { display: none; }
-.player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity 200ms var(--ease); }
-.player.is-ready iframe { opacity: 1; }
+.player video, .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity 200ms var(--ease); }
+.player video { object-fit: contain; background: #000; }
+.player iframe { display: none; }
+.player.is-embed video { display: none; }
+.player.is-embed iframe { display: block; }
+.player.is-ready video, .player.is-ready iframe { opacity: 1; }
 .player__skel { position: absolute; inset: 0; background: linear-gradient(100deg, #111 30%, #1c1c1c 50%, #111 70%) 0 0 / 300% 100%; animation: shimmer 1.4s linear infinite; }
 .player.is-ready .player__skel { display: none; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
@@ -168,6 +193,7 @@
   .player__skel { animation: none; }
   .copy__glyph svg { transition-property: opacity; }
   .copy__check, .copy.is-done .copy__icon { transform: none; }
+  .stream__btn:active { transform: none; }
 }
 @keyframes fade-out { to { opacity: 0; } }
 

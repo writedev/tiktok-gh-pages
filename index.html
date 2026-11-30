@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Lucarne : regarder une vidéo TikTok sans compte</title>
-<meta name="description" content="Collez un lien TikTok et lisez la vidéo ici, avec son auteur et sa date de publication, sans application ni connexion.">
+<meta name="description" content="Collez un lien TikTok : Lucarne retrouve le fichier vidéo, le lit ici sans filigrane et vous donne son adresse directe. Sans application ni connexion.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Lucarne : regarder une vidéo TikTok sans compte">
-<meta property="og:description" content="Collez un lien, la vidéo se lit ici. Sans application, sans connexion.">
+<meta property="og:description" content="Collez un lien : le fichier vidéo se lit ici, sans filigrane. Sans application, sans connexion.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -48,7 +48,7 @@
 <link rel="modulepreload" href="assets/moments/line-carries-colour/moment.js">
 </head>
 <body>
-<!-- type: software (un outil web : lecteur TikTok sans compte)
+<!-- type: software (un outil web : lecteur TikTok sans compte ; logique : METHODE.md § 3, extraction via tikwm.com)
      deal: hero split, nav nav-mega (réduite à trois mots : un outil d'une page n'a pas de panneau à ouvrir),
            close close-word, footer footer-statement, rhythm surface-pairs, buttons pill, mark initial, grounds sand
      palette card-pastels : fond blanc cassé et accent rose, la couleur des applis de vidéo courte, sans en copier aucune.
@@ -81,7 +81,7 @@
       <div class="hero__text span-5">
         <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Aucun compte, aucune appli</p>
         <h1 id="hero-h">Regardez une vidéo TikTok sans compte</h1>
-        <p class="hero__lead">Collez un lien : la vidéo se lit ici, avec son auteur et sa date, sur iPhone, Android ou ordinateur.</p>
+        <p class="hero__lead">Collez un lien : Lucarne retrouve le fichier vidéo, le lit ici sans filigrane et vous donne son adresse directe.</p>
 
         <form class="paste" id="paste" novalidate>
           <label class="paste__label" for="url">Lien de la vidéo</label>
@@ -96,7 +96,7 @@
         <!-- au repos : trois faits ; une vidéo chargée : sa fiche -->
         <dl class="hero-facts" id="facts">
           <div><dt>Compte TikTok</dt><dd>Pas besoin</dd></div>
-          <div><dt>Serveur</dt><dd>Aucun</dd></div>
+          <div><dt>Extraction</dt><dd>Via tikwm.com</dd></div>
           <div><dt>Historique</dt><dd>Sur cet appareil</dd></div>
         </dl>
         <div class="sheet" id="sheet" hidden>
@@ -104,8 +104,13 @@
           <p class="sheet__title" id="sheet-title"></p>
           <dl class="sheet__meta">
             <div><dt>Publiée le</dt><dd id="sheet-date">—</dd></div>
-            <div><dt>Identifiant</dt><dd id="sheet-id" class="mono">—</dd></div>
+            <div><dt>Vues</dt><dd id="sheet-views">—</dd></div>
+            <div><dt>J'aime</dt><dd id="sheet-likes">—</dd></div>
           </dl>
+          <div class="streams" id="streams-wrap" hidden>
+            <p class="streams__head">Fichiers directs <span class="muted">· liens signés, valables quelques heures</span></p>
+            <ul class="streams__list" id="streams" aria-label="Adresses directes du fichier vidéo"></ul>
+          </div>
           <div class="sheet__actions">
             <button class="btn btn--secondary copy" type="button" id="copy">
               <span class="copy__glyph" aria-hidden="true">
@@ -148,6 +153,8 @@
         </div>
         <div class="player" id="player-wrap" hidden>
           <div class="player__skel" aria-hidden="true"></div>
+          <video id="video" controls playsinline preload="auto" referrerpolicy="no-referrer" aria-label="Vidéo TikTok"></video>
+          <!-- dernier recours : le lecteur intégré officiel, si aucun flux direct ne se lit -->
           <iframe id="player" title="Lecteur vidéo TikTok" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
         </div>
       </div>
@@ -168,16 +175,16 @@
   <section class="section ground-inverse" id="fonctionnement" aria-labelledby="how-h" data-moment="line-carries-colour" data-moment-opts='{"from": "surface"}'>
     <div class="wrap">
       <div class="section-head">
-        <h2 id="how-h">Trois étapes, aucun compte. <span class="muted">Tout se passe dans votre navigateur.</span></h2>
+        <h2 id="how-h">Trois étapes, aucun compte. <span class="muted">Un seul intermédiaire, et il est nommé.</span></h2>
       </div>
-      <svg class="flow" viewBox="0 0 1280 120" role="img" aria-label="Le lien collé va à Lucarne, dans votre navigateur, qui ouvre le lecteur intégré de TikTok">
+      <svg class="flow" viewBox="0 0 1280 120" role="img" aria-label="Le lien collé passe par tikwm.com, qui renvoie l'adresse signée du fichier ; votre navigateur lit ce fichier sur le CDN de TikTok">
         <g font-family="var(--font-text)" font-size="18" fill="var(--ink)">
           <rect x="1" y="20" width="300" height="80" rx="40" fill="none" stroke="var(--line-strong, #3a3a38)"/>
           <text x="151" y="66" text-anchor="middle" font-family="var(--font-mono)" font-size="15">tiktok.com/@…/video/…</text>
           <rect x="490" y="20" width="300" height="80" rx="40" fill="var(--accent)"/>
-          <text x="640" y="66" text-anchor="middle" fill="#fff">Lucarne, dans le navigateur</text>
+          <text x="640" y="66" text-anchor="middle" fill="#fff">tikwm.com : adresse signée</text>
           <rect x="979" y="20" width="300" height="80" rx="40" fill="none" stroke="var(--line-strong, #3a3a38)"/>
-          <text x="1129" y="66" text-anchor="middle">Lecteur TikTok intégré</text>
+          <text x="1129" y="66" text-anchor="middle">Fichier MP4, CDN TikTok</text>
         </g>
         <g stroke="var(--muted)" stroke-width="1.5" fill="none" stroke-linecap="round">
           <path d="M318 60h150M458 52l10 8-10 8"/><path d="M807 60h150M947 52l10 8-10 8"/>
@@ -186,12 +193,12 @@
       </svg>
       <ol class="grid steps">
         <li class="span-4"><span class="steps__n mono">01</span><h3>Le lien TikTok</h3><p>Dans TikTok, touchez Partager puis Copier le lien. Un lien ouvert dans le navigateur marche aussi.</p></li>
-        <li class="span-4"><span class="steps__n mono">02</span><h3>Le champ Lucarne</h3><p>Lucarne lit l'identifiant de la vidéo dans le lien et demande à TikTok sa fiche publique.</p></li>
-        <li class="span-4"><span class="steps__n mono">03</span><h3>Le lecteur TikTok intégré</h3><p>La vidéo joue dans le lecteur intégré officiel, celui des sites web, qui ne demande pas de connexion.</p></li>
+        <li class="span-4"><span class="steps__n mono">02</span><h3>L'adresse signée</h3><p>Un navigateur ne peut pas lire les pages de TikTok lui-même. Lucarne demande donc à tikwm.com l'adresse du fichier, signée pour quelques heures et lisible sans cookie.</p></li>
+        <li class="span-4"><span class="steps__n mono">03</span><h3>Le bon codec</h3><p>Le flux HD est en H.265, que beaucoup de navigateurs ne décodent pas. Lucarne le prend seulement si le vôtre le lit, et vérifie qu'une image s'affiche, pas seulement le son.</p></li>
       </ol>
       <div class="faq faq--cols">
-        <div class="faq__item"><h3>Les liens courts vm.tiktok.com</h3><p>Lucarne essaie de le lire. S'il refuse, ouvrez-le une fois dans le navigateur et collez l'adresse longue qui s'affiche.</p></div>
-        <div class="faq__item"><h3>Les vues et likes TikTok</h3><p>TikTok ne les donne pas aux pages web. Les lire demanderait un serveur, et Lucarne n'en a pas.</p></div>
+        <div class="faq__item"><h3>Ce que voit tikwm.com</h3><p>Le lien de chaque vidéo que vous collez lui est envoyé. Rien d'autre : ni compte, ni historique. S'il ne répond plus, Lucarne retombe sur le lecteur intégré officiel de TikTok.</p></div>
+        <div class="faq__item"><h3>Les liens directs expirent</h3><p>Les adresses des fichiers sont signées et valables quelques heures. Le lien de cette page, lui, ne garde que l'identifiant de la vidéo et relance la recherche à chaque ouverture.</p></div>
       </div>
     </div>
   </section>
