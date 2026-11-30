@@ -63,20 +63,14 @@
 .stage-v > * { grid-area: 1 / 1; }
 .idle, .player { height: calc(100% - 2 * var(--s-6)); aspect-ratio: 9 / 16; max-width: calc(100% - 2 * var(--s-6)); }
 
-.idle__phone { position: relative; height: 100%; border-radius: 28px; overflow: hidden; background: var(--ink); }
-.idle__video { position: absolute; inset: 0; background:
-  radial-gradient(60% 40% at 30% 30%, color-mix(in oklab, var(--accent) 55%, transparent), transparent),
-  radial-gradient(50% 40% at 75% 60%, color-mix(in oklab, #1f8fa8 60%, transparent), transparent), #111; opacity: .9; }
-.idle__sheet { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--s-5) var(--s-5) var(--s-6); background: var(--bg); border-radius: 20px 20px 0 0; }
-.idle__head { margin: 0 0 var(--s-4); font-size: var(--t-small); font-weight: 500; text-align: center; }
-.idle__row, .idle__labels { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-3); justify-items: center; }
-.idle__labels { margin-top: var(--s-2); font-size: var(--t-label); white-space: nowrap; }
-.idle__tile { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--action); color: var(--action-ink); }
-.idle__tile svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-.idle__tile--muted { background: var(--surface); }
+.idle { display: grid; place-items: center; }
+.idle svg { display: block; font-family: var(--font-text); }
+.idle .idle__tall { height: 100%; width: auto; max-width: 100%; }
+.idle .idle__wide { display: none; width: 100%; height: auto; }
 /* la seule boucle du hero : la touche « Copier le lien » s'enfonce toutes les 3,2 s */
+.idle__tap > * { transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: no-preference) {
-  .idle__tile:not(.idle__tile--muted) { animation: tap var(--m-cycle, 3.2s) var(--ease) infinite; }
+  .idle__tap > * { animation: tap var(--m-cycle, 3.2s) var(--ease) infinite; }
 }
 @keyframes tap { 0%, 70%, 100% { transform: none; } 76% { transform: scale(.9); } 84% { transform: none; } }
 
@@ -114,7 +108,7 @@
 .hist__del svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .hist__del:active { transform: scale(.94); }
 @media (hover: hover) and (pointer: fine) { .hist__del:hover { background: var(--bg); } }
-.hist__empty { max-width: 46ch; color: var(--muted); }
+.hist__empty { max-width: 52ch; margin: var(--s-6) 0 0; color: var(--ink); }
 .hist__empty[hidden] { display: none; }
 
 /* une carte arrive en fondu + 8px ; elle part en fondu + .96 (même chemin, plus court) */
@@ -124,10 +118,15 @@
 
 /* ---------- fonctionnement ---------- */
 .steps { list-style: none; padding: 0; margin: 0; }
+.flow { display: block; width: 100%; height: auto; margin: 0 0 var(--s-8); }
+/* le schéma : un point part du lien et va jusqu'au lecteur, 3,2 s, puis recommence (boucle de carte, tech) */
+@media (prefers-reduced-motion: no-preference) { .flow__pulse { animation: flow var(--m-cycle, 3.2s) linear infinite; } }
+@keyframes flow { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translateX(640px); opacity: 0; } }
+@media (max-width: 639px) { .wrap .flow, .wrap .faq--cols { display: none; } }
 .steps li { display: grid; gap: var(--s-3); align-content: start; }
 .steps h3 { margin: 0; }
 .steps p { margin: 0; }
-.steps__n { color: var(--accent); }
+.steps__n { color: var(--muted); }
 .faq--cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--gutter, 24px); margin-top: var(--s-8); }
 .faq--cols > .faq__item:first-child { padding-top: var(--s-5); }
 
@@ -138,15 +137,21 @@
 }
 @media (max-width: 639px) {
   /* au repos sur téléphone : seulement la feuille Partager, à pleine largeur */
-  .idle { height: auto; width: 100%; aspect-ratio: auto; max-width: none; padding: var(--s-4); }
-  .idle__phone { height: auto; background: none; }
-  .idle__video { display: none; }
-  .idle__sheet { position: static; border-radius: var(--r-md); }
+  .idle { height: auto; width: 100%; aspect-ratio: auto; max-width: none; padding: 0; }
+  .idle .idle__tall { display: none; }
+  .idle .idle__wide { display: block; }
+  .idle { padding: var(--s-4); }
+  .hero__kicker { display: none; }
+  .paste__status { min-height: 0; }
+  .paste__status:empty { display: none; }
+  html:not(.has-video) .hero--split .hero__media { min-height: 0; flex: none; }
   .paste__row { flex-direction: column; }
   .paste .btn { width: 100%; justify-content: center; }
   .faq--cols { grid-template-columns: 1fr; }
   .hist > li { grid-column: span 6; }
-  .hist > li:nth-child(n+3) { display: none; }
+  .hist > li:nth-child(4) { display: block; }
+  .hist > li:nth-child(n+5) { display: none; }
+  .hist .hist__thumb { aspect-ratio: 1; }
   .steps li { grid-column: 1 / -1; }
   /* un outil avant tout : une vidéo chargée, le lecteur prend l'écran sous le texte, quitte à allonger le hero */
   html.has-video .hero { height: auto; min-height: 100svh; }
@@ -165,3 +170,13 @@
   .copy__check, .copy.is-done .copy__icon { transform: none; }
 }
 @keyframes fade-out { to { opacity: 0; } }
+
+@media (min-width: 640px) and (max-width: 1023px) { .hist .hist__thumb { aspect-ratio: 9 / 16; } }
+
+/* un écran bas (1024x768) : les trois faits cèdent la place, le champ reste au-dessus de la ligne de flottaison */
+@media (min-width: 640px) and (max-height: 820px) { .hero-facts { display: none; } }
+
+/* historique vide : six emplacements dessinés, à la taille des vraies cartes */
+.hist__ghost .hist__thumb { background: var(--bg); display: grid; place-items: center; }
+.hist__ghost .hist__thumb svg { width: 100%; height: 100%; display: block; }
+.hist__ghost .hist__who { color: var(--muted); font-weight: 400; }

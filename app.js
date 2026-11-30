@@ -159,6 +159,16 @@ function card(v) {
   return li;
 }
 
+// historique vide : six emplacements à la taille des vraies cartes, pour montrer où les vidéos iront
+function ghosts() {
+  return Array.from({ length: MAX }, (_, i) => {
+    const li = document.createElement('li');
+    li.className = 'hist__ghost';
+    li.innerHTML = `<span class="hist__card"><span class="hist__thumb"><svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Emplacement vide"><rect width="300" height="400" fill="var(--bg)"/><rect x="24" y="300" width="140" height="10" rx="5" fill="var(--surface)"/><rect x="24" y="322" width="96" height="10" rx="5" fill="var(--surface)"/><circle cx="150" cy="170" r="34" fill="var(--surface)"/><path d="M140 152v36l28-18z" fill="var(--muted)"/></svg></span><span class="hist__who">Emplacement ${i + 1}</span><span class="hist__when">Libre</span></span>`;
+    return li;
+  });
+}
+
 function render(newId) {
   const items = read();
   const keep = new Map([...list.children].map((li) => [li.dataset.id, li]));
@@ -167,7 +177,7 @@ function render(newId) {
     if (v.id === newId && !keep.has(v.id) && !reduce.matches) li.classList.add('is-new');
     return li;
   });
-  list.replaceChildren(...next);
+  list.replaceChildren(...(next.length ? next : ghosts()));
   empty.hidden = items.length > 0;
   clearBtn.hidden = items.length === 0;
 }
