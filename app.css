@@ -115,14 +115,18 @@
 
 /* ---------- l'historique ---------- */
 .hist-head { align-items: end; }
-.hist { list-style: none; padding: 0; margin: 0; }
+/* une grille qui remplit la largeur, quelle qu'elle soit : autant de colonnes de 150px au moins qu'il en tient (six au plus) */
+.hist { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-6) var(--gutter, 24px);
+  grid-template-columns: repeat(auto-fill, minmax(max(150px, calc((100% - 5 * var(--gutter, 24px)) / 6)), 1fr)); }
 .hist:empty { display: none; }
-.hist > li { grid-column: span 2; position: relative; }
+.hist > li { grid-column: auto; position: relative; }
 .hist__card { display: grid; gap: var(--s-3); text-decoration: none; color: inherit; border-radius: var(--r-lg); }
+/* la vignette est le contenu de la carte : une marge fine, sinon à 150px de large il ne reste qu'un timbre */
+.hist__card.card { --c-pad: 12px; }
 .hist__thumb { position: relative; aspect-ratio: 3 / 4; border-radius: var(--r-lg); overflow: hidden; background: var(--bg); }
 .hist__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .hist__thumb .hist__mono { position: absolute; inset: 0; display: grid; place-items: center; font: var(--display-weight) 56px/1 var(--font-display); letter-spacing: var(--display-tracking); color: var(--accent); }
-.hist__who { font-weight: 500; overflow: hidden; text-overflow: clip; white-space: nowrap; }
+.hist__who { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hist__when { font-size: var(--t-small); color: var(--muted); }
 .hist__del {
   position: absolute; top: var(--s-2); right: var(--s-2); width: 44px; height: 44px; border: 0; border-radius: 50%;
@@ -143,47 +147,16 @@
 
 /* ---------- fonctionnement ---------- */
 .steps { list-style: none; padding: 0; margin: 0; }
-.flow { display: block; width: 100%; height: auto; margin: 0 0 var(--s-8); }
+.flow { display: block; flex: none; width: 100%; height: auto; margin: 0 0 var(--s-8); }
 /* le schéma : un point part du lien et va jusqu'au lecteur, 3,2 s, puis recommence (boucle de carte, tech) */
 @media (prefers-reduced-motion: no-preference) { .flow__pulse { animation: flow var(--m-cycle, 3.2s) linear infinite; } }
 @keyframes flow { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translateX(640px); opacity: 0; } }
-@media (max-width: 639px) { .wrap .flow, .wrap .faq--cols { display: none; } }
 .steps li { display: grid; gap: var(--s-3); align-content: start; }
 .steps h3 { margin: 0; }
 .steps p { margin: 0; }
 .steps__n { color: var(--muted); }
 .faq--cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--gutter, 24px); margin-top: var(--s-8); }
 .faq--cols > .faq__item:first-child { padding-top: var(--s-5); }
-
-/* ---------- tablette et téléphone ---------- */
-@media (max-width: 1023px) {
-  .hist > li { grid-column: span 4; }
-  .hist > li:nth-child(n+4) { display: none; }
-}
-@media (max-width: 639px) {
-  /* au repos sur téléphone : seulement la feuille Partager, à pleine largeur */
-  .idle { height: auto; width: 100%; aspect-ratio: auto; max-width: none; padding: 0; }
-  .idle .idle__tall { display: none; }
-  .idle .idle__wide { display: block; }
-  .idle { padding: var(--s-4); }
-  .hero__kicker { display: none; }
-  .paste__status { min-height: 0; }
-  .paste__status:empty { display: none; }
-  html:not(.has-video) .hero--split .hero__media { min-height: 0; flex: none; }
-  .paste__row { flex-direction: column; }
-  .paste .btn { width: 100%; justify-content: center; }
-  .faq--cols { grid-template-columns: 1fr; }
-  .hist > li { grid-column: span 6; }
-  .hist > li:nth-child(4) { display: block; }
-  .hist > li:nth-child(n+5) { display: none; }
-  .hist .hist__thumb { aspect-ratio: 1; }
-  .steps li { grid-column: 1 / -1; }
-  /* un outil avant tout : une vidéo chargée, le lecteur prend l'écran sous le texte, quitte à allonger le hero */
-  html.has-video .hero { height: auto; min-height: 100svh; }
-  html.has-video .hero__media { flex: none; height: auto; min-height: 0; margin-top: var(--s-6); padding: var(--s-4) 0; }
-  html.has-video .player { height: auto; width: 100%; max-width: 100%; }
-  html.has-video .hero-facts { display: none; }
-}
 
 /* mouvement réduit : moins et plus doux, pas zéro. Les fondus restent, les déplacements partent. */
 @media (prefers-reduced-motion: reduce) {
@@ -197,12 +170,106 @@
 }
 @keyframes fade-out { to { opacity: 0; } }
 
-@media (min-width: 640px) and (max-width: 1023px) { .hist .hist__thumb { aspect-ratio: 9 / 16; } }
-
-/* un écran bas (1024x768) : les trois faits cèdent la place, le champ reste au-dessus de la ligne de flottaison */
-@media (min-width: 640px) and (max-height: 820px) { .hero-facts { display: none; } }
-
 /* historique vide : six emplacements dessinés, à la taille des vraies cartes */
 .hist__ghost .hist__thumb { background: var(--bg); display: grid; place-items: center; }
 .hist__ghost .hist__thumb svg { width: 100%; height: 100%; display: block; }
 .hist__ghost .hist__who { color: var(--muted); font-weight: 400; }
+
+
+/* ================================================================ responsive
+   Trois états de largeur × deux états de page (au repos / une vidéo chargée), plus le téléphone couché.
+   Le kit fait du hero « exactement un écran » : vrai au repos, faux pour un outil dont la fiche s'allonge
+   quand une vidéo arrive. Avec une vidéo, le hero grandit ; c'est le lecteur qui reste à l'écran. */
+
+/* les sections de contenu font au moins un écran et grandissent avec ce qu'elles contiennent :
+   une hauteur fixe écrasait le schéma de #fonctionnement à 1440 (flex-shrink sur le SVG) */
+main > section.section#historique, main > section.section#fonctionnement { height: auto; min-height: 100svh; }
+
+/* ---------- ordinateur (≥ 1024) avec une vidéo : la fiche défile, le lecteur reste collé à l'écran ---------- */
+@media (min-width: 1024px) {
+  html.has-video main > .hero { height: auto; min-height: 100svh; }
+  html.has-video .hero--split .hero__grid { align-items: start; }
+  html.has-video .hero--split .hero__media {
+    position: sticky; top: calc(var(--nav) + var(--s-5));
+    height: var(--ly-hero-h); min-height: 480px;
+  }
+}
+/* un écran bas (1024x768) : les trois faits cèdent la place, le champ reste au-dessus de la ligne de flottaison */
+@media (min-width: 640px) and (max-height: 820px) { .hero-facts { display: none; } }
+
+/* ---------- tablette et téléphone debout (< 1024) : champ, puis vidéo, puis fiche ----------
+   Les enfants de la colonne de texte passent dans la pile du hero (display: contents), ce qui permet de
+   glisser le lecteur entre le champ et la fiche : la vidéo est visible sans faire défiler toute la fiche. */
+@media (max-width: 1023px) {
+  .hero--split .hero__text { display: contents; }
+  .hero--split .hero__media { order: 1; }
+  .hero__text > .hero-facts, .hero__text > .sheet { order: 2; margin-top: var(--s-7); }
+
+  html.has-video main > .hero { height: auto; min-height: 100svh; }
+  html.has-video .hero--split .hero__media { flex: none; height: auto; min-height: 0; padding: var(--s-5) 0; }
+  /* la vidéo entière à l'écran : 9:16, jamais plus haute que l'écran moins l'en-tête */
+  html.has-video .player {
+    height: min(calc(100svh - var(--nav) - 2 * var(--s-5) - 16px), 820px);
+    width: auto; max-width: calc(100% - 2 * var(--s-5));
+  }
+  .hist__empty { margin-top: var(--s-5); }
+}
+
+/* ---------- téléphone (< 640) ---------- */
+@media (max-width: 639px) {
+  .hero__kicker { display: none; }
+  .paste__row { flex-direction: column; }
+  .paste .btn { width: 100%; justify-content: center; }
+  .paste__status { min-height: 0; }
+  .paste__status:empty { display: none; }
+
+  /* au repos : seulement la feuille Partager, à pleine largeur */
+  html:not(.has-video) .hero--split .hero__media { min-height: 0; flex: none; }
+  .idle { height: auto; width: 100%; max-width: none; aspect-ratio: auto; padding: var(--s-4); }
+  .idle .idle__tall { display: none; }
+  .idle .idle__wide { display: block; }
+
+  /* avec une vidéo : le lecteur prend toute la largeur, le cadre gris s'efface */
+  html.has-video .hero--split .hero__media { background: none; padding: 0; margin-inline: calc(-1 * var(--gut, 16px)); border-radius: 0; }
+  html.has-video .player { width: 100%; max-width: 100%; height: auto; max-height: calc(100svh - var(--nav) - 16px); border-radius: 0; }
+
+  .sheet__meta { gap: var(--s-4); }
+  .sheet__actions .copy { width: 100%; justify-content: center; }
+
+  .hist { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5) var(--s-3); }
+  .hist .hist__thumb { aspect-ratio: 1; }
+  .steps li { grid-column: 1 / -1; }
+  .flow { display: none; }
+  .faq--cols { grid-template-columns: 1fr; }
+}
+
+/* un liens direct sur un écran étroit : les trois boutons passent sous le nom */
+@media (max-width: 419px) {
+  .stream { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-2); }
+  .stream__acts { grid-column: 1; grid-row: auto; }
+  .stream__btn { flex: 1 1 0; justify-content: center; }
+}
+
+/* ---------- tablette : deux colonnes de faits, schéma réduit ---------- */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .faq--cols { grid-template-columns: 1fr; }
+}
+
+/* ---------- téléphone couché (bas et large) : deux colonnes, la vidéo à droite à hauteur d'écran ---------- */
+@media (max-width: 1023px) and (orientation: landscape) and (max-height: 560px) {
+  main > .hero, html.has-video main > .hero { height: auto; min-height: 100svh; padding-top: calc(var(--nav) + var(--s-5)); padding-bottom: var(--s-6); }
+  .hero--split .hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-7); align-items: start; }
+  .hero--split .hero__text { display: block; grid-column: 1; }
+  .hero__text > .hero-facts, .hero__text > .sheet { margin-top: var(--s-6); }
+  .hero__kicker { display: none; }
+  .hero h1 { font-size: clamp(32px, 5.2vw, 44px); }
+  .paste__row { flex-direction: row; }
+  .paste .btn { width: auto; }
+  .hero--split .hero__media, html.has-video .hero--split .hero__media {
+    grid-column: 2; grid-row: 1; order: 0; margin: 0; padding: 0; background: none; border-radius: 0;
+    position: sticky; top: calc(var(--nav) + var(--s-3)); height: calc(100svh - var(--nav) - 2 * var(--s-3)); min-height: 0;
+  }
+  .idle, html.has-video .player { height: 100%; width: auto; max-width: none; aspect-ratio: 9 / 16; padding: 0; border-radius: var(--r-md); }
+  .idle .idle__tall { display: block; }
+  .idle .idle__wide { display: none; }
+}
